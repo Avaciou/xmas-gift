@@ -265,7 +265,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
     <div class="row" style="justify-content:flex-start;margin-top:16px">
       <button type="button" class="ghost" id="refreshBtn">重新整理</button>
     </div>
-    <p class="note" style="text-align:start">每 20 秒自動更新。題目依送出順序標成 A–D，其中一題是你自己的，跳過它就好。</p>
+    <p class="note" style="text-align:start">每 20 秒自動更新，4 題到齊後會在這裡公告。</p>
   </div>
 </section>
 
@@ -381,8 +381,7 @@ $('sendBtn').onclick=async()=>{
 
 /* ===== 題目牆 ===== */
 const SHEET_CSV='https://docs.google.com/spreadsheets/d/1asXX6g2rHEM3eU6qKgIuGAr-j4rESJNASyw8gQF7VQw/gviz/tq?tqx=out:csv&gid=2133262154';
-const NEED=4;let guesses={},wallTimer=null,revealed=false;
-try{guesses=JSON.parse(localStorage.getItem('zy-guess')||'{}')||{};}catch(e){}
+const NEED=4;let wallTimer=null,revealed=false;
 function parseCSV(t){const rows=[];let row=[],f='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
@@ -398,14 +397,11 @@ async function loadWall(){
     const n=rows.length;drawBoxes(n);
     if(n<NEED){$('wallCount').textContent=`已收到 ${n} / ${NEED} 題，等大家都送出就會公開！`;$('cards').innerHTML='';return;}
     $('wallCount').textContent=`${NEED} 題都到齊了！開始猜吧`;
-    if(!revealed){revealed=true;$('wallSub').textContent='大家的願望都在這裡了，猜猜看每個人想要什麼。';}
+    if(!revealed){revealed=true;$('wallSub').textContent='4 題都到齊了，以下是大家的題目！';}
     $('cards').innerHTML=rows.map((x,i)=>{const id=String.fromCharCode(65+i);return `<div class="wcard"><h3>題目 ${id}</h3>
-<div class="zy">${esc(x[1].trim())}</div>${x[2]&&x[2].trim()?`<p class="tip">💡 小提示：${esc(x[2].trim())}</p>`:'<p class="tip none">出題者沒有給小提示</p>'}
-<input data-g="${id}" value="${esc(guesses[id]||'')}" placeholder="我猜是…" aria-label="題目 ${id} 我的猜測"></div>`;}).join('');
+<div class="zy">${esc(x[1].trim())}</div>${x[2]&&x[2].trim()?`<p class="tip">💡 小提示：${esc(x[2].trim())}</p>`:'<p class="tip none">出題者沒有給小提示</p>'}</div>`;}).join('');
   }catch(e){$('wallCount').textContent='目前讀不到題目（請用 GitHub 上的網址開啟，或稍後再試）。';drawBoxes(0);}
 }
-$('cards').addEventListener('input',e=>{const k=e.target.dataset.g;if(!k)return;guesses[k]=e.target.value;
-  try{localStorage.setItem('zy-guess',JSON.stringify(guesses));}catch(err){}});
 $('refreshBtn').onclick=loadWall;
 drawBoxes(0);loadWall();wallTimer=setInterval(()=>{if(!document.hidden)loadWall();},20000);
 
