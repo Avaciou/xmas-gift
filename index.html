@@ -31,7 +31,7 @@ p{margin:0 0 12px}
 .garland i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 .garland i:nth-child(2n){background:var(--red2);box-shadow:0 0 10px var(--red2)}
 /* game card */
-.card{margin-top:28px;background:var(--bg2);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative}
+.card{margin-top:84px;background:var(--bg2);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative}
 .card::before{content:"";position:absolute;inset:8px;border:2px dashed var(--gold);border-radius:16px;opacity:.55;pointer-events:none}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;color:var(--mute);font-size:14px}
 .meta b{color:var(--red);font-size:17px}
@@ -47,7 +47,17 @@ p{margin:0 0 12px}
 .ball:nth-child(3n) .orb{background:radial-gradient(circle at 32% 28%,#8fd6b3 0,#2c7a58 42%,#0f3b2e 100%)}
 .key.v{background:light-dark(#fbeef0,#2a1a1f)}
 @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@media(prefers-reduced-motion:reduce){.ball{animation:none}#snow{display:none}}
+.toprow{display:flex;align-items:center;gap:20px;justify-content:space-between}
+.santa{width:clamp(96px,14vw,150px);aspect-ratio:120/150;flex:none;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.3))}
+.sleigh{position:absolute;top:18px;left:0;width:clamp(150px,22vw,240px);aspect-ratio:300/90;opacity:.85;z-index:0;animation:fly 24s linear infinite;pointer-events:none}
+.peek{position:absolute;top:-88px;right:clamp(18px,6vw,60px);width:86px;height:93px;z-index:2}
+.peek .hoof{position:absolute;bottom:-6px;width:20px;height:12px;border-radius:50%;background:#6b4426}
+.peek .hoof.l{left:22px}.peek .hoof.r{right:22px}
+.friends{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin-bottom:10px}
+.friends svg{width:64px;height:76px}.friends svg.big{width:76px;height:95px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes fly{0%{transform:translate(-260px,30px)}50%{transform:translate(50vw,0)}100%{transform:translate(110vw,24px)}}
+@media(prefers-reduced-motion:reduce){.ball,.santa{animation:none}#snow,.sleigh{display:none}}
 .hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:34px;margin-bottom:14px}
 .chip{background:light-dark(#fbeef0,#3a1b22);color:light-dark(#8e1428,#ffc2cc);border-radius:999px;padding:4px 14px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -119,14 +129,67 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
 </head>
 <body>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="santa" viewBox="0 0 120 150">
+    <path d="M22 60 Q36 4 88 14 Q106 20 102 50 L93 48 Q91 33 82 30 L98 60 Z" fill="#d42a3c"/>
+    <path d="M30 52 Q44 16 84 20" fill="none" stroke="#ff6a7c" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+    <circle cx="100" cy="50" r="10" fill="#fff"/>
+    <circle cx="60" cy="86" r="29" fill="#f7cfb2"/>
+    <path d="M29 88 Q26 132 60 145 Q94 132 91 88 Q85 108 60 110 Q35 108 29 88Z" fill="#fff"/>
+    <rect x="16" y="54" width="88" height="17" rx="8.5" fill="#fff"/>
+    <path d="M43 104 Q51 95 60 101 Q69 95 77 104 Q69 110 60 105 Q51 110 43 104Z" fill="#fff" stroke="#e6e1d8" stroke-width="1.5"/>
+    <circle cx="60" cy="97" r="5.5" fill="#e98f7d"/>
+    <ellipse cx="49" cy="85" rx="3.2" ry="4.2" fill="#2b1a12"/><ellipse cx="71" cy="85" rx="3.2" ry="4.2" fill="#2b1a12"/>
+    <circle cx="50" cy="83.5" r="1.1" fill="#fff"/><circle cx="72" cy="83.5" r="1.1" fill="#fff"/>
+    <path d="M43 77 Q49 73 55 77 M65 77 Q71 73 77 77" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="42" cy="95" r="5.5" fill="#f5a3a3" opacity=".75"/><circle cx="78" cy="95" r="5.5" fill="#f5a3a3" opacity=".75"/>
+  </symbol>
+  <symbol id="deer" viewBox="0 0 120 130">
+    <g fill="none" stroke="#8a5a35" stroke-width="6" stroke-linecap="round">
+      <path d="M44 42 Q32 22 36 4"/><path d="M38 24 Q26 22 20 11"/><path d="M36 13 Q42 9 46 2"/>
+      <path d="M76 42 Q88 22 84 4"/><path d="M82 24 Q94 22 100 11"/><path d="M84 13 Q78 9 74 2"/>
+    </g>
+    <ellipse cx="25" cy="58" rx="14" ry="7" transform="rotate(-25 25 58)" fill="#a8703f"/>
+    <ellipse cx="95" cy="58" rx="14" ry="7" transform="rotate(25 95 58)" fill="#a8703f"/>
+    <ellipse cx="25" cy="58" rx="8" ry="3.5" transform="rotate(-25 25 58)" fill="#f2b8a8"/>
+    <ellipse cx="95" cy="58" rx="8" ry="3.5" transform="rotate(25 95 58)" fill="#f2b8a8"/>
+    <ellipse cx="60" cy="74" rx="32" ry="34" fill="#b07a4a"/>
+    <ellipse cx="60" cy="96" rx="22" ry="15" fill="#ecd2ad"/>
+    <ellipse cx="60" cy="88" rx="8" ry="6" fill="#3a2418"/><ellipse cx="57.5" cy="86" rx="2.5" ry="1.6" fill="#fff" opacity=".6"/>
+    <path d="M53 99 Q60 105 67 99" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="48" cy="70" rx="3.6" ry="4.6" fill="#2b1a12"/><ellipse cx="72" cy="70" rx="3.6" ry="4.6" fill="#2b1a12"/>
+    <circle cx="49.2" cy="68.4" r="1.2" fill="#fff"/><circle cx="73.2" cy="68.4" r="1.2" fill="#fff"/>
+    <circle cx="40" cy="84" r="5" fill="#f5a3a3" opacity=".7"/><circle cx="80" cy="84" r="5" fill="#f5a3a3" opacity=".7"/>
+    <path d="M40 40 Q60 30 80 40" stroke="#c41e3a" stroke-width="0" fill="none"/>
+  </symbol>
+  <symbol id="sleigh" viewBox="0 0 300 90">
+    <g fill="#f4efe3">
+      <path d="M8 52 Q10 30 30 30 L70 30 Q78 30 78 40 L78 58 Q78 66 70 66 L22 66 Q8 66 8 52Z"/>
+      <path d="M4 76 L88 76 Q98 76 100 66" stroke="#f4efe3" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M24 66 L22 76 M64 66 L66 76" stroke="#f4efe3" stroke-width="3"/>
+      <circle cx="44" cy="20" r="10"/><path d="M36 14 Q44 0 56 8 L52 14Z"/><circle cx="57" cy="8" r="3"/>
+      <rect x="54" y="18" width="18" height="16" rx="5"/>
+      <path d="M78 46 L140 46 M150 46 L212 46" stroke="#f4efe3" stroke-width="1.5"/>
+      <g id="rd"><ellipse cx="164" cy="44" rx="22" ry="10"/><circle cx="190" cy="30" r="8"/><path d="M182 36 L186 42 L178 46Z"/>
+        <path d="M150 50 L142 64 M156 52 L152 66 M174 52 L180 64 M180 50 L190 62" stroke="#f4efe3" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M190 22 L186 10 M186 14 L180 10 M192 22 L198 10 M196 14 L202 10" stroke="#f4efe3" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M144 42 Q138 40 140 36" stroke="#f4efe3" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <use href="#rd" x="72" y="-6"/>
+    </g>
+  </symbol>
+</svg>
 <header class="band hero">
   <canvas id="snow" aria-hidden="true"></canvas>
+  <svg class="sleigh" aria-hidden="true"><use href="#sleigh"/></svg>
   <div class="wrap">
+    <div class="toprow"><div>
     <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <h1>注音猜禮物 · 聖誕交換禮物</h1>
     <p class="lead">每人許一個願望，只用注音聲母當提示。先在下面試玩幾題暖身，再到出題區匿名送出你的願望！</p>
+    </div><svg class="santa" role="img" aria-label="聖誕老公公"><use href="#santa"/></svg></div>
 
     <section class="card" aria-label="試玩">
+      <div class="peek" aria-hidden="true"><svg width="86" height="93"><use href="#deer"/></svg><i class="hoof l"></i><i class="hoof r"></i></div>
       <div class="meta">
         <span>試玩關卡 <b id="round">1</b> / <span id="total">8</span></span>
         <span>答對 <b id="score">0</b> 題</span>
@@ -206,7 +269,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
   </div>
 </section>
 
-<footer>Merry Christmas · 祝大家都收到心中想要的禮物</footer>
+<footer><div class="friends" aria-hidden="true"><svg><use href="#deer"/></svg><svg class="big"><use href="#santa"/></svg><svg><use href="#deer"/></svg></div>Merry Christmas · 祝大家都收到心中想要的禮物</footer>
 
 <script>
 {
