@@ -98,7 +98,8 @@ label{display:block;font-weight:700;margin:0 0 6px}
 .wcard:nth-child(2n){border-top-color:#2c7a58}
 .wcard h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:500}
 .wcard .zy{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:.14em;color:var(--red);line-height:1.2;overflow-wrap:anywhere}
-.wcard .tip{margin:6px 0 12px;color:var(--ink)}
+.wcard .tip{margin:10px 0 12px;padding:8px 12px;border-radius:10px;background:light-dark(#fff6dc,#2e2a14);color:var(--ink);font-weight:500}
+.wcard .tip.none{background:none;padding:0;color:var(--mute);font-weight:400}
 @media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.gbox{width:44px;height:44px}}
 /* cheat sheet */
 table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:16px;overflow:hidden}
@@ -201,20 +202,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
     <div class="row" style="justify-content:flex-start;margin-top:16px">
       <button type="button" class="ghost" id="refreshBtn">重新整理</button>
     </div>
-    <p class="note" style="text-align:start">每 20 秒自動更新。題目依送出順序標成 A–D，其中一題是你自己的，跳過它就好；你在「我猜是…」寫的內容只存在自己的瀏覽器。</p>
-  </div>
-</section>
-
-<section class="band" style="padding-top:0">
-  <div class="wrap">
-    <details>
-      <summary>主辦人：查看大家的題目</summary>
-      <ol>
-        <li>表單已建立好：「聖誕交換禮物出題」，存放在主辦人的 Google 雲端硬碟。</li>
-        <li>大家送出後，到表單的「回覆」分頁就能看到所有題目，也可以連結到 Google 試算表。</li>
-        <li>4 題到齊後，網頁的「題目牆」會自動公開所有題目，不需要另外分享。若有測試或重複的回覆，請在試算表刪掉那一列。</li>
-      </ol>
-    </details>
+    <p class="note" style="text-align:start">每 20 秒自動更新。題目依送出順序標成 A–D，其中一題是你自己的，跳過它就好。</p>
   </div>
 </section>
 
@@ -349,7 +337,7 @@ async function loadWall(){
     $('wallCount').textContent=`${NEED} 題都到齊了！開始猜吧`;
     if(!revealed){revealed=true;$('wallSub').textContent='大家的願望都在這裡了，猜猜看每個人想要什麼。';}
     $('cards').innerHTML=rows.map((x,i)=>{const id=String.fromCharCode(65+i);return `<div class="wcard"><h3>題目 ${id}</h3>
-<div class="zy">${esc(x[1].trim())}</div><p class="tip">${x[2]&&x[2].trim()?'小提示：'+esc(x[2].trim()):'沒有小提示'}</p>
+<div class="zy">${esc(x[1].trim())}</div>${x[2]&&x[2].trim()?`<p class="tip">💡 小提示：${esc(x[2].trim())}</p>`:'<p class="tip none">出題者沒有給小提示</p>'}
 <input data-g="${id}" value="${esc(guesses[id]||'')}" placeholder="我猜是…" aria-label="題目 ${id} 我的猜測"></div>`;}).join('');
   }catch(e){$('wallCount').textContent='目前讀不到題目（請用 GitHub 上的網址開啟，或稍後再試）。';drawBoxes(0);}
 }
