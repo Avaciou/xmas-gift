@@ -45,7 +45,7 @@ p{margin:0 0 12px}
  font-size:clamp(30px,6.5vw,46px);font-weight:700;box-shadow:inset -8px -10px 16px rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.25)}
 .ball:nth-child(2n) .orb{background:radial-gradient(circle at 32% 28%,#fff1c2 0,var(--gold) 40%,#94681a 100%);color:#3b2a05}
 .ball:nth-child(3n) .orb{background:radial-gradient(circle at 32% 28%,#8fd6b3 0,#2c7a58 42%,#0f3b2e 100%)}
-.ball .orb.zero{font-size:clamp(22px,4.6vw,32px)}
+.key.v{background:light-dark(#fbeef0,#2a1a1f)}
 @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){.ball{animation:none}#snow{display:none}}
 .hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:34px;margin-bottom:14px}
@@ -139,7 +139,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
         <button type="button" class="ghost" id="skipBtn">跳過</button>
       </form>
       <div class="msg" id="msg" role="status"></div>
-      <p class="note">「○」代表這個字沒有聲母（例如「牙、耳、溫」）。試玩題目為範例。</p>
+      <p class="note">沒有聲母的字寫第一個注音，例如牙寫 ㄧ、耳寫 ㄦ、溫寫 ㄨ。試玩題目為範例。</p>
     </section>
   </div>
 </header>
@@ -155,7 +155,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
     </div>
     <div class="ex">
       <p><strong>範例：</strong>想要「香氛蠟燭」→ 香 ㄒ、氛 ㄈ、蠟 ㄌ、燭 ㄓ → 題目寫 <code>ㄒㄈㄌㄓ</code></p>
-      <p style="margin:0">遇到沒有聲母的字（如「藍牙耳機」的牙、耳）就用 ○ 代替 → <code>ㄌ○○ㄐ</code></p>
+      <p style="margin:0">遇到沒有聲母的字，就寫它的第一個注音符號：「藍牙耳機」的牙（ㄧㄚˊ）寫 ㄧ、耳（ㄦˇ）寫 ㄦ → <code>ㄌㄧㄦㄐ</code></p>
     </div>
   </div>
 </section>
@@ -171,6 +171,7 @@ footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px
           <div id="hintOut" aria-live="polite"></div>
           <input id="hintIn" placeholder="點下方注音鍵，或直接輸入" autocomplete="off">
           <div class="keys" id="keys"></div>
+          <p class="note" style="text-align:start;margin-top:0">前 21 個是聲母；粉色鍵是給沒有聲母的字用的（寫該字的第一個注音）。</p>
         </div>
         <div class="field">
           <label for="extra">給送禮者的小提示（選填）</label>
@@ -227,7 +228,8 @@ const FORM_ENTRY = 'entry.1445367289';     // 注音聲母題目
 const FORM_ENTRY_TIP = 'entry.1961944572'; // 小提示
 
 const INITIALS = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ'.split('');
-const OK_CHARS = new Set([...INITIALS,'○']);
+const FINALS = 'ㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ'.split('');
+const OK_CHARS = new Set([...INITIALS,...FINALS]);
 const PUZZLES = [
   {h:'ㄒㄈㄌㄓ',a:['香氛蠟燭','香氛蠟蠋'],c:['居家香氛','點火使用']},
   {h:'ㄆㄌㄉ',a:['拍立得'],c:['相機','拍完馬上有照片']},
@@ -236,10 +238,10 @@ const PUZZLES = [
   {h:'ㄏㄕㄕ',a:['護手霜'],c:['保養品','擦在手上']},
   {h:'ㄇㄎㄅ',a:['馬克杯'],c:['杯子','有把手']},
   {h:'ㄐㄕㄑ',a:['加濕器','加溼器'],c:['小家電','冷氣房必備']},
-  {h:'ㄌ○○ㄐ',a:['藍牙耳機','藍芽耳機'],c:['3C 產品','戴在耳朵上']},
+  {h:'ㄌㄧㄦㄐ',a:['藍牙耳機','藍芽耳機'],c:['3C 產品','戴在耳朵上']},
   {h:'ㄕㄔㄏ',a:['手沖壺'],c:['咖啡器具','細長壺嘴']},
   {h:'ㄅㄓ',a:['抱枕'],c:['沙發上的好朋友','可以抱著']},
-  {h:'ㄉㄉ○ㄕ',a:['電動牙刷'],c:['每天早晚都會用','需要充電']},
+  {h:'ㄉㄉㄧㄕ',a:['電動牙刷'],c:['每天早晚都會用','需要充電']},
   {h:'ㄒㄕ',a:['香水'],c:['噴一下','香香的']}
 ];
 const $ = id => document.getElementById(id);
@@ -252,7 +254,7 @@ function start(){deck=shuffle(PUZZLES).slice(0,8);idx=0;score=0;$('total').textC
 function show(){
   const p=deck[idx];hintLv=0;done=false;
   $('round').textContent=idx+1;$('score').textContent=score;
-  $('balls').innerHTML=[...p.h].map(ch=>`<div class="ball"><div class="str"></div><div class="cap"></div><div class="orb${ch==='○'?' zero':''}">${esc(ch)}</div></div>`).join('');
+  $('balls').innerHTML=[...p.h].map(ch=>`<div class="ball"><div class="str"></div><div class="cap"></div><div class="orb">${esc(ch)}</div></div>`).join('');
   $('hints').innerHTML=`<span class="chip">${p.h.length} 個字</span>`;
   $('msg').textContent='';$('msg').className='msg';
   $('guess').value='';$('guess').disabled=false;
@@ -287,9 +289,9 @@ $('skipBtn').onclick=()=>{
 let hint='',sent=false;
 try{sent=localStorage.getItem('zy-sent')==='1';}catch(e){}
 try{const d=JSON.parse(localStorage.getItem('zy-draft')||'{}');hint=d.h||'';$('extra').value=d.x||'';}catch(e){}
-$('keys').innerHTML=[...INITIALS,'○'].map(k=>`<button type="button" class="key" data-k="${k}" aria-label="輸入 ${k}">${k}</button>`).join('')
+$('keys').innerHTML=[...INITIALS,...FINALS].map(k=>`<button type="button" class="key${FINALS.includes(k)?' v':''}" data-k="${k}" aria-label="輸入 ${k}">${k}</button>`).join('')
   +'<button type="button" class="key fn" data-k="del">刪除</button><button type="button" class="key fn" data-k="clr">清空</button>';
-function setHint(v){hint=[...v].filter(c=>OK_CHARS.has(c)).join('').slice(0,12);render();}
+function setHint(v){hint=[...v.replace(/一/g,'ㄧ')].filter(c=>OK_CHARS.has(c)).join('').slice(0,12);render();}
 function render(){
   $('hintIn').value=hint;
   $('hintOut').textContent=hint||'—';
@@ -304,7 +306,7 @@ $('keys').addEventListener('click',e=>{
 });
 $('hintIn').addEventListener('input',e=>{
   const raw=e.target.value;setHint(raw);
-  if([...raw].some(c=>!OK_CHARS.has(c)&&!/\s/.test(c))){$('status').textContent='只能輸入注音聲母或 ○，其他字已自動移除。';}
+  if([...raw.replace(/一/g,'ㄧ')].some(c=>!OK_CHARS.has(c)&&!/\s/.test(c))){$('status').textContent='只能輸入注音符號，其他字已自動移除。';}
 });
 $('extra').addEventListener('input',render);
 function prefillUrl(x){try{const u=new URL(FORM_URL);u.searchParams.set('usp','pp_url');u.searchParams.set(FORM_ENTRY,hint);if(x)u.searchParams.set(FORM_ENTRY_TIP,x);return u.toString();}catch(e){return FORM_URL;}}
