@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注音猜禮物</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 冬夜聚會的熱鬧與暖意，像一張手作聖誕卡
+   IDEA: 掛在聖誕樹上的禮物吊牌——每個注音聲母是一顆吊飾
+   PICTURE: 試玩卡本身：一排紅金吊飾球寫著注音，下方是猜答案的禮物牌
+   COLOUR and TYPE: 松針深綠為底、聖誕紅、金色點綴；Noto Serif TC 標題 + Noto Sans TC 內文
+   LAYOUT: 標題 → 試玩卡 → 玩法 → 出題區 → 備禮小抄 → 主辦人設定 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e7,#0b2a20);--bg2:light-dark(#ffffff,#103828);--ink:light-dark(#16261f,#f4efe3);
+--mute:light-dark(#5a6a62,#b9c7bd);--pine:#0f3b2e;--red:#c41e3a;--red2:#e0435b;--gold:#e8b545;--line:light-dark(#e3dccd,#24503d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);position:relative}
+.wrap{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+h1,h2{font-family:"Noto Serif TC",serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,6vw,52px);color:#fff}
+h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:16px}
+p{margin:0 0 12px}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero{background:radial-gradient(120% 90% at 50% 0%,#1d5a43 0%,var(--pine) 55%,#082419 100%);color:#f4efe3;overflow:hidden;padding-bottom:clamp(40px,6vw,80px)}
+.hero .lead{color:#d6e3d9;font-size:17px;max-width:60ch;margin-top:10px}
+.garland{display:flex;gap:6px;margin-bottom:14px}
+.garland i{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.garland i:nth-child(2n){background:var(--red2);box-shadow:0 0 10px var(--red2)}
+/* game card */
+.card{margin-top:28px;background:var(--bg2);color:var(--ink);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative}
+.card::before{content:"";position:absolute;inset:8px;border:2px dashed var(--gold);border-radius:16px;opacity:.55;pointer-events:none}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;color:var(--mute);font-size:14px}
+.meta b{color:var(--red);font-size:17px}
+.balls{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2.4vw,22px);padding:26px 0 18px;min-height:150px}
+.ball{position:relative;display:flex;flex-direction:column;align-items:center;animation:sway 3.6s ease-in-out infinite;transform-origin:top center}
+.ball:nth-child(2n){animation-delay:-1.4s}.ball:nth-child(3n){animation-delay:-2.3s}
+.ball .str{width:2px;height:22px;background:var(--gold)}
+.ball .cap{width:18px;height:10px;background:linear-gradient(#f5d17a,#b98a25);border-radius:3px 3px 0 0}
+.ball .orb{width:clamp(64px,13vw,92px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 32% 28%,#ff8a9a 0,var(--red) 38%,#7d0f22 100%);color:#fff;
+ font-size:clamp(30px,6.5vw,46px);font-weight:700;box-shadow:inset -8px -10px 16px rgba(0,0,0,.25),0 10px 18px rgba(0,0,0,.25)}
+.ball:nth-child(2n) .orb{background:radial-gradient(circle at 32% 28%,#fff1c2 0,var(--gold) 40%,#94681a 100%);color:#3b2a05}
+.ball:nth-child(3n) .orb{background:radial-gradient(circle at 32% 28%,#8fd6b3 0,#2c7a58 42%,#0f3b2e 100%)}
+.ball .orb.zero{font-size:clamp(22px,4.6vw,32px)}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.ball{animation:none}#snow{display:none}}
+.hints{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:34px;margin-bottom:14px}
+.chip{background:light-dark(#fbeef0,#3a1b22);color:light-dark(#8e1428,#ffc2cc);border-radius:999px;padding:4px 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,181,69,.3)}
+#guess{max-width:340px;text-align:center;font-size:20px}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-radius:12px;border:0;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{background:var(--red2)}
+button:focus-visible,.btn:focus-visible,.key:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.ghost:hover{border-color:var(--gold);background:transparent}
+.btn.gold{background:var(--gold);color:#2d2004}.btn.gold:hover{background:#f2c862}
+.btn[aria-disabled=true],button:disabled{opacity:.55;cursor:default}
+.btn[hidden]{display:none}
+.msg{text-align:center;min-height:30px;margin-top:14px;font-weight:700}
+.msg.ok{color:#1f8a5b}.msg.no{color:var(--red)}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+/* rules */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{background:var(--bg2);border-radius:18px;padding:20px;border:1px solid var(--line)}
+.step strong{display:block;font-size:18px;margin-bottom:6px}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--pine);color:var(--gold);display:grid;place-items:center;font-weight:900;margin-bottom:10px}
+.ex{margin-top:20px;background:var(--bg2);border-radius:18px;padding:18px 22px;border-left:6px solid var(--gold)}
+.ex code{font-family:inherit;font-weight:700;color:var(--red);font-size:18px}
+/* compose */
+.compose{background:var(--pine);color:#f4efe3}
+.compose h2{color:#fff}.compose .sub{color:#cfdcd2;max-width:62ch}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;margin-top:18px}
+.panel{background:var(--bg2);color:var(--ink);border-radius:20px;padding:22px}
+label{display:block;font-weight:700;margin:0 0 6px}
+.field{margin-bottom:16px}
+#hintOut{font-size:30px;letter-spacing:.12em;text-align:center;font-weight:700;color:var(--red);min-height:56px}
+.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin:10px 0}
+.key{min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;font-weight:700;cursor:pointer;padding:0}
+.key:hover{border-color:var(--gold);background:var(--bg)}
+.key.fn{font-size:14px;background:light-dark(#efe8da,#173f2f)}
+.preview{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px;border:1px dashed var(--line);font-size:15px;min-height:80px}
+.status{font-size:14px;margin-top:10px;min-height:22px;color:var(--mute)}
+.sub2{color:var(--mute);max-width:62ch}
+.boxes{display:flex;gap:14px;margin:18px 0 8px}
+.gbox{width:56px;height:56px;border-radius:10px;background:var(--line);position:relative;transition:background .4s}
+.gbox.on{background:var(--red)}.gbox.on:nth-child(2n){background:#2c7a58}
+.gbox.on::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;background:var(--gold)}
+.gbox.on::after{content:"";position:absolute;top:50%;left:0;right:0;height:10px;margin-top:-5px;background:var(--gold)}
+.count{font-weight:700;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:10px}
+.wcard{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px 20px;border-top:6px solid var(--red)}
+.wcard:nth-child(2n){border-top-color:#2c7a58}
+.wcard h3{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:500}
+.wcard .zy{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:.14em;color:var(--red);line-height:1.2;overflow-wrap:anywhere}
+.wcard .tip{margin:6px 0 12px;color:var(--ink)}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.gbox{width:44px;height:44px}}
+/* cheat sheet */
+table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td input{min-height:44px}
+details{background:var(--bg2);border-radius:16px;border:1px solid var(--line);padding:16px 20px}
+summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
+details ol{padding-inline-start:1.3em;margin:12px 0 0}
+details li{margin-bottom:8px}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 40px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.keys{grid-template-columns:repeat(6,minmax(0,1fr))}#hintOut{font-size:24px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>注音猜禮物 · 聖誕交換禮物</h1>
+    <p class="lead">每人許一個願望，只用注音聲母當提示。先在下面試玩幾題暖身，再到出題區匿名送出你的願望！</p>
+
+    <section class="card" aria-label="試玩">
+      <div class="meta">
+        <span>試玩關卡 <b id="round">1</b> / <span id="total">8</span></span>
+        <span>答對 <b id="score">0</b> 題</span>
+      </div>
+      <div class="balls" id="balls" aria-live="polite"></div>
+      <div class="hints" id="hints"></div>
+      <form class="row" id="gform">
+        <input id="guess" autocomplete="off" placeholder="猜猜是什麼禮物？" aria-label="輸入你的答案">
+        <button type="submit">送出答案</button>
+        <button type="button" class="ghost" id="hintBtn">給點提示</button>
+        <button type="button" class="ghost" id="skipBtn">跳過</button>
+      </form>
+      <div class="msg" id="msg" role="status"></div>
+      <p class="note">「○」代表這個字沒有聲母（例如「牙、耳、溫」）。試玩題目為範例。</p>
+    </section>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>遊戲玩法</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><strong>許一個願望</strong>每人只能寫一個自己想要的禮物。</div>
+      <div class="step"><div class="n">2</div><strong>轉成注音聲母</strong>把禮物名稱每個字的聲母寫下來，不能透露答案。</div>
+      <div class="step"><div class="n">3</div><strong>匿名送出</strong>在網頁上直接送出，4 題到齊後題目牆自動公開。</div>
+      <div class="step"><div class="n">4</div><strong>猜題、備禮</strong>4 個人各自為另外 3 位準備禮物，交換當天一起揭曉！</div>
+    </div>
+    <div class="ex">
+      <p><strong>範例：</strong>想要「香氛蠟燭」→ 香 ㄒ、氛 ㄈ、蠟 ㄌ、燭 ㄓ → 題目寫 <code>ㄒㄈㄌㄓ</code></p>
+      <p style="margin:0">遇到沒有聲母的字（如「藍牙耳機」的牙、耳）就用 ○ 代替 → <code>ㄌ○○ㄐ</code></p>
+    </div>
+  </div>
+</section>
+
+<section class="band compose" id="submit">
+  <div class="wrap">
+    <h2>出題區：送出你的願望</h2>
+    <p class="sub">用下面的注音鍵盤組出你的題目，確認預覽後按「送出題目」就完成了，不用另外開表單。表單不收集電子郵件、不用登入，不會記錄你是誰。</p>
+    <div class="grid2">
+      <div class="panel">
+        <div class="field">
+          <label for="hintIn">你的注音聲母題目</label>
+          <div id="hintOut" aria-live="polite"></div>
+          <input id="hintIn" placeholder="點下方注音鍵，或直接輸入" autocomplete="off">
+          <div class="keys" id="keys"></div>
+        </div>
+        <div class="field">
+          <label for="extra">給送禮者的小提示（選填）</label>
+          <input id="extra" placeholder="例如：冬天用得到、跟咖啡有關" maxlength="40">
+        </div>
+      </div>
+      <div class="panel">
+        <label>送出前預覽</label>
+        <div class="preview" id="preview"></div>
+        <div class="row" style="justify-content:flex-start;margin-top:14px">
+          <button type="button" id="sendBtn">送出題目</button>
+          <a class="btn gold" id="formLink" href="#" target="_blank" rel="noopener" hidden>改用 Google 表單送出</a>
+        </div>
+        <div class="status" id="status" role="status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="wall">
+  <div class="wrap">
+    <h2>題目牆</h2>
+    <p class="sub2" id="wallSub">四個人都送出後，題目會自動出現在這裡。</p>
+    <div class="boxes" id="boxes" aria-hidden="true"></div>
+    <p class="count" id="wallCount" role="status">讀取中…</p>
+    <div class="cards" id="cards"></div>
+    <div class="row" style="justify-content:flex-start;margin-top:16px">
+      <button type="button" class="ghost" id="refreshBtn">重新整理</button>
+    </div>
+    <p class="note" style="text-align:start">每 20 秒自動更新。題目依送出順序標成 A–D，其中一題是你自己的，跳過它就好；你在「我猜是…」寫的內容只存在自己的瀏覽器。</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <details>
+      <summary>主辦人：查看大家的題目</summary>
+      <ol>
+        <li>表單已建立好：「聖誕交換禮物出題」，存放在主辦人的 Google 雲端硬碟。</li>
+        <li>大家送出後，到表單的「回覆」分頁就能看到所有題目，也可以連結到 Google 試算表。</li>
+        <li>4 題到齊後，網頁的「題目牆」會自動公開所有題目，不需要另外分享。若有測試或重複的回覆，請在試算表刪掉那一列。</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<footer>Merry Christmas · 祝大家都收到心中想要的禮物</footer>
+
+<script>
+{
+/* ===== 主辦人設定：貼上 Google 表單連結 ===== */
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScTsnhdtfRs4P6AxvzCrqU8RKfKrMic5npH3IL2aNQ4oncfow/viewform';
+const FORM_ENTRY = 'entry.1445367289';     // 注音聲母題目
+const FORM_ENTRY_TIP = 'entry.1961944572'; // 小提示
+
+const INITIALS = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ'.split('');
+const OK_CHARS = new Set([...INITIALS,'○']);
+const PUZZLES = [
+  {h:'ㄒㄈㄌㄓ',a:['香氛蠟燭','香氛蠟蠋'],c:['居家香氛','點火使用']},
+  {h:'ㄆㄌㄉ',a:['拍立得'],c:['相機','拍完馬上有照片']},
+  {h:'ㄎㄈㄐ',a:['咖啡機'],c:['廚房家電','早晨提神']},
+  {h:'ㄋㄋㄅ',a:['暖暖包'],c:['冬天保暖','搓一搓就熱']},
+  {h:'ㄏㄕㄕ',a:['護手霜'],c:['保養品','擦在手上']},
+  {h:'ㄇㄎㄅ',a:['馬克杯'],c:['杯子','有把手']},
+  {h:'ㄐㄕㄑ',a:['加濕器','加溼器'],c:['小家電','冷氣房必備']},
+  {h:'ㄌ○○ㄐ',a:['藍牙耳機','藍芽耳機'],c:['3C 產品','戴在耳朵上']},
+  {h:'ㄕㄔㄏ',a:['手沖壺'],c:['咖啡器具','細長壺嘴']},
+  {h:'ㄅㄓ',a:['抱枕'],c:['沙發上的好朋友','可以抱著']},
+  {h:'ㄉㄉ○ㄕ',a:['電動牙刷'],c:['每天早晚都會用','需要充電']},
+  {h:'ㄒㄕ',a:['香水'],c:['噴一下','香香的']}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== 試玩 ===== */
+let deck=[],idx=0,score=0,hintLv=0,done=false;
+const shuffle = arr => arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function start(){deck=shuffle(PUZZLES).slice(0,8);idx=0;score=0;$('total').textContent=deck.length;show();}
+function show(){
+  const p=deck[idx];hintLv=0;done=false;
+  $('round').textContent=idx+1;$('score').textContent=score;
+  $('balls').innerHTML=[...p.h].map(ch=>`<div class="ball"><div class="str"></div><div class="cap"></div><div class="orb${ch==='○'?' zero':''}">${esc(ch)}</div></div>`).join('');
+  $('hints').innerHTML=`<span class="chip">${p.h.length} 個字</span>`;
+  $('msg').textContent='';$('msg').className='msg';
+  $('guess').value='';$('guess').disabled=false;
+}
+function next(){
+  if(idx<deck.length-1){idx++;show();return;}
+  $('balls').innerHTML=`<div style="text-align:center;font-size:22px;font-weight:700;padding-top:30px">試玩結束！答對 ${score} / ${deck.length} 題 🎄</div>`;
+  $('hints').innerHTML='';$('msg').className='msg';$('msg').innerHTML='';
+  $('guess').disabled=true;
+  const b=document.createElement('button');b.type='button';b.textContent='再玩一次';b.onclick=start;$('msg').appendChild(b);
+}
+$('gform').addEventListener('submit',e=>{
+  e.preventDefault();if(done)return next();
+  const p=deck[idx];const g=$('guess').value.replace(/\s/g,'');
+  if(!g){$('msg').textContent='先輸入你的答案喔！';$('msg').className='msg no';return;}
+  if(p.a.includes(g)){score++;done=true;$('score').textContent=score;
+    $('msg').textContent=`答對了！就是「${p.a[0]}」🎁（按送出答案繼續）`;$('msg').className='msg ok';burst();}
+  else{$('msg').textContent='不是這個喔，再想想！';$('msg').className='msg no';}
+});
+$('hintBtn').onclick=()=>{
+  if(done)return;const p=deck[idx];
+  if(hintLv<p.c.length){$('hints').insertAdjacentHTML('beforeend',`<span class="chip">${esc(p.c[hintLv])}</span>`);hintLv++;}
+  else if(hintLv===p.c.length){$('hints').insertAdjacentHTML('beforeend',`<span class="chip">第一個字：${esc(p.a[0][0])}</span>`);hintLv++;}
+  else{$('msg').textContent='提示用完囉！';$('msg').className='msg no';}
+};
+$('skipBtn').onclick=()=>{
+  if(done)return next();const p=deck[idx];done=true;
+  $('msg').textContent=`答案是「${p.a[0]}」（按送出答案繼續）`;$('msg').className='msg';
+};
+
+/* ===== 出題 ===== */
+let hint='',sent=false;
+try{sent=localStorage.getItem('zy-sent')==='1';}catch(e){}
+try{const d=JSON.parse(localStorage.getItem('zy-draft')||'{}');hint=d.h||'';$('extra').value=d.x||'';}catch(e){}
+$('keys').innerHTML=[...INITIALS,'○'].map(k=>`<button type="button" class="key" data-k="${k}" aria-label="輸入 ${k}">${k}</button>`).join('')
+  +'<button type="button" class="key fn" data-k="del">刪除</button><button type="button" class="key fn" data-k="clr">清空</button>';
+function setHint(v){hint=[...v].filter(c=>OK_CHARS.has(c)).join('').slice(0,12);render();}
+function render(){
+  $('hintIn').value=hint;
+  $('hintOut').textContent=hint||'—';
+  const x=$('extra').value.trim();
+  $('preview').textContent=hint?`注音題目：${hint}（${hint.length} 個字）`+(x?`\n小提示：${x}`:''):'還沒有題目，先用左邊的鍵盤組出你的願望吧！';
+  try{localStorage.setItem('zy-draft',JSON.stringify({h:hint,x}));}catch(e){}
+  if(!$('status').dataset.busy&&!sent)$('status').textContent=hint?'確認沒問題就按「送出題目」，會直接匿名送進 Google 表單。':'先組出你的題目吧！';
+}
+$('keys').addEventListener('click',e=>{
+  const k=e.target.closest('.key')?.dataset.k;if(!k)return;
+  if(k==='del')setHint([...hint].slice(0,-1).join(''));else if(k==='clr')setHint('');else setHint(hint+k);
+});
+$('hintIn').addEventListener('input',e=>{
+  const raw=e.target.value;setHint(raw);
+  if([...raw].some(c=>!OK_CHARS.has(c)&&!/\s/.test(c))){$('status').textContent='只能輸入注音聲母或 ○，其他字已自動移除。';}
+});
+$('extra').addEventListener('input',render);
+function prefillUrl(x){try{const u=new URL(FORM_URL);u.searchParams.set('usp','pp_url');u.searchParams.set(FORM_ENTRY,hint);if(x)u.searchParams.set(FORM_ENTRY_TIP,x);return u.toString();}catch(e){return FORM_URL;}}
+$('sendBtn').onclick=async()=>{
+  if(sent)return;
+  if(!hint){$('status').textContent='請先輸入題目再送出。';return;}
+  const x=$('extra').value.trim();
+  const btn=$('sendBtn');btn.disabled=true;btn.textContent='送出中…';$('status').dataset.busy='1';
+  const body=new URLSearchParams();body.set(FORM_ENTRY,hint);if(x)body.set(FORM_ENTRY_TIP,x);
+  try{
+    await fetch(FORM_URL.replace(/\/viewform.*$/,'/formResponse'),{method:'POST',mode:'no-cors',body});
+    sent=true;try{localStorage.setItem('zy-sent','1');localStorage.removeItem('zy-draft');}catch(e){}
+    btn.textContent='已送出 ✓';$('status').textContent='送出成功！到下方題目牆看看大家送出了沒。';burst();setTimeout(loadWall,3000);
+  }catch(e){
+    btn.disabled=false;btn.textContent='送出題目';
+    const a=$('formLink');a.href=prefillUrl(x);a.hidden=false;
+    $('status').textContent='這裡無法直接送出（可能網路或瀏覽器限制），請改按「改用 Google 表單送出」。';
+  }
+  delete $('status').dataset.busy;
+};
+
+/* ===== 題目牆 ===== */
+const SHEET_CSV='https://docs.google.com/spreadsheets/d/1asXX6g2rHEM3eU6qKgIuGAr-j4rESJNASyw8gQF7VQw/gviz/tq?tqx=out:csv&gid=2133262154';
+const NEED=4;let guesses={},wallTimer=null,revealed=false;
+try{guesses=JSON.parse(localStorage.getItem('zy-guess')||'{}')||{};}catch(e){}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}
+    else f+=c;}
+  if(f||row.length){row.push(f);rows.push(row);}return rows;}
+function drawBoxes(n){$('boxes').innerHTML=Array.from({length:NEED},(_,i)=>`<div class="gbox${i<n?' on':''}"></div>`).join('');}
+async function loadWall(){
+  try{
+    const r=await fetch(SHEET_CSV+'&t='+Date.now(),{credentials:'omit'});if(!r.ok)throw 0;
+    const rows=parseCSV(await r.text()).slice(1).filter(x=>(x[1]||'').trim());
+    const n=rows.length;drawBoxes(n);
+    if(n<NEED){$('wallCount').textContent=`已收到 ${n} / ${NEED} 題，等大家都送出就會公開！`;$('cards').innerHTML='';return;}
+    $('wallCount').textContent=`${NEED} 題都到齊了！開始猜吧`;
+    if(!revealed){revealed=true;$('wallSub').textContent='大家的願望都在這裡了，猜猜看每個人想要什麼。';}
+    $('cards').innerHTML=rows.map((x,i)=>{const id=String.fromCharCode(65+i);return `<div class="wcard"><h3>題目 ${id}</h3>
+<div class="zy">${esc(x[1].trim())}</div><p class="tip">${x[2]&&x[2].trim()?'小提示：'+esc(x[2].trim()):'沒有小提示'}</p>
+<input data-g="${id}" value="${esc(guesses[id]||'')}" placeholder="我猜是…" aria-label="題目 ${id} 我的猜測"></div>`;}).join('');
+  }catch(e){$('wallCount').textContent='目前讀不到題目（請用 GitHub 上的網址開啟，或稍後再試）。';drawBoxes(0);}
+}
+$('cards').addEventListener('input',e=>{const k=e.target.dataset.g;if(!k)return;guesses[k]=e.target.value;
+  try{localStorage.setItem('zy-guess',JSON.stringify(guesses));}catch(err){}});
+$('refreshBtn').onclick=loadWall;
+drawBoxes(0);loadWall();wallTimer=setInterval(()=>{if(!document.hidden)loadWall();},20000);
+
+/* ===== 雪花 ===== */
+const cv=$('snow'),ctx=cv.getContext('2d');let flakes=[],W=0,H=0,sparks=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=cv.getBoundingClientRect();W=cv.width=r.width;H=cv.height=r.height;
+  flakes=Array.from({length:Math.round(W/12)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.4+.8,s:Math.random()*.6+.3,d:Math.random()*Math.PI*2}));}
+const snowRO=new ResizeObserver(size);snowRO.observe(cv);
+function burst(){if(reduce)return;const r=cv.getBoundingClientRect(),b=$('balls').getBoundingClientRect();
+  const cx=b.left+b.width/2-r.left,cy=b.top+b.height/2-r.top;
+  for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,v=Math.random()*5+2;
+    sparks.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:60,c:['#e8b545','#e0435b','#8fd6b3','#fff'][i%4]});}}
+function tick(){
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.4;if(f.y>H){f.y=-5;f.x=Math.random()*W;}
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}
+  sparks=sparks.filter(p=>p.life>0);
+  for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.life--;ctx.globalAlpha=p.life/60;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,5,5);}
+  ctx.globalAlpha=1;requestAnimationFrame(tick);}
+if(!reduce)tick();
+
+start();render();
+if(sent){$('sendBtn').disabled=true;$('sendBtn').textContent='已送出 ✓';$('status').textContent='你已經送出過願望了，若要修改請告訴主辦人。';}
+}
+</script>
+</body>
